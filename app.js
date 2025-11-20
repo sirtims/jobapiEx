@@ -35,6 +35,9 @@ app.use(express.json());
 
 
 // routes
+app.get('/', (req, res) => {
+  res.send('<h1>Jobs Api Docs</h1><a href= "/api-docs"></a>')
+})
 app.use('/api/v1/auth', authRouter)
 app.use('/api/v1/jobs', authorization, JobsRouter)
 
