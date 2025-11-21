@@ -1,0 +1,232 @@
+openapi: 3.0.0
+info:
+  title: JOB_API_PRACTICE
+  version: "1.0.0"
+servers:
+  - url: https://jobapiex.onrender.com/api/v1
+    description: Production server
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    RegisterRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+      required:
+        - name
+        - email
+        - password
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+      required:
+        - email
+        - password
+    Job:
+      type: object
+      properties:
+        _id:
+          type: string
+        company:
+          type: string
+        position:
+          type: string
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - company
+        - position
+    CreateJobRequest:
+      type: object
+      properties:
+        company:
+          type: string
+        position:
+          type: string
+      required:
+        - company
+        - position
+    UpdateJobRequest:
+      type: object
+      properties:
+        company:
+          type: string
+        position:
+          type: string
+        status:
+          type: string
+      required:
+        - company
+        - position
+paths:
+  /auth/register:
+    post:
+      tags: 
+        - auth
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        "200":
+          description: User registered and token returned
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+        "400":
+          description: Bad request
+  /auth/login:
+    post:
+      tags:
+       - auth
+      summary: Login user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        "200":
+          description: Login successful, token returned
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+        "401":
+          description: Unauthorized / invalid credentials
+  /jobs:
+    post:
+      tags:
+        - jobs
+      summary: Create a job
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateJobRequest'
+      responses:
+        "201":
+          description: Job created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        "400":
+          description: Bad request
+        "401":
+          description: Unauthorized
+    get:
+      tags:
+        - jobs
+      summary: Get all jobs
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of jobs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Job'
+        "401":
+          description: Unauthorized
+  /jobs/{jobId}:
+    parameters:
+      - in: path
+        name: jobId
+        schema:
+          type: string
+        required: true
+        description: The ID of the job
+    get:
+      tags:
+        - jobs
+      summary: Get a specific job
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: A job object
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        "401":
+          description: Unauthorized
+        "404":
+          description: Job not found
+    patch:
+      tags:
+        - jobs
+      summary: Update a job
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateJobRequest'
+      responses:
+        "200":
+          description: Job updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        "400":
+          description: Bad request
+        "401":
+          description: Unauthorized
+        "404":
+          description: Job not found
+    delete:
+      tags:
+        - jobs
+      summary: Delete a job
+      security:
+        - bearerAuth: []
+      responses:
+        "204":
+          description: Job deleted successfully (no content)
+        "401":
+          description: Unauthorized
+        "404":
+          description: Job not found
